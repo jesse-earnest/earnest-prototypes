@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Student Loan Refinance Calculator | Earnest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --white:#FFFFFF;--warm:#F1EFE7;--black:#121212;
+  --green:#00DA6C;--green-d:#00B859;--green-l:#E6FFF3;
+  --green-bg:rgba(0,218,108,.10);--green-br:rgba(0,218,108,.28);
+  --mid:#888880;--border:#E2E0D8;--shadow:0 2px 14px rgba(18,18,18,.07);
+  --r:16px;--font:'Inter',system-ui,sans-serif
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--warm);color:var(--black);min-height:100vh;-webkit-font-smoothing:antialiased}
+::selection{background:var(--green);color:var(--black)}
+
+/* ── NAV ── */
+nav{background:var(--white);border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 32px;position:sticky;top:0;z-index:100}
+.nav-logo{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--black);font-size:19px;font-weight:800;letter-spacing:-.5px}
+.nav-mark{width:26px;height:26px;background:var(--black);border-radius:6px;display:flex;align-items:center;justify-content:center}
+.nav-mark span{color:var(--green);font-weight:900;font-size:16px;letter-spacing:-1px}
+.nav-cta{background:var(--green);color:var(--black);font-size:14px;font-weight:700;padding:10px 22px;border-radius:9px;text-decoration:none;transition:background .15s}
+.nav-cta:hover{background:var(--green-d)}
+
+/* ── HERO ── */
+.hero{background:var(--black);padding:68px 32px 72px;text-align:center}
+.hero-badge{display:inline-block;background:var(--green-l);color:var(--green-d);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 14px;border-radius:999px;margin-bottom:20px}
+.hero h1{color:var(--white);font-size:clamp(30px,5vw,52px);font-weight:900;line-height:1.08;letter-spacing:-1.8px;max-width:680px;margin:0 auto 16px}
+.hero h1 em{color:var(--green);font-style:normal}
+.hero-sub{color:#7A7A74;font-size:17px;max-width:500px;margin:0 auto 44px;line-height:1.6}
+
+/* hero stats */
+.hero-stats{display:flex;justify-content:center;gap:52px;flex-wrap:wrap;align-items:flex-start}
+.hstat{text-align:center}
+.hstat-val{color:var(--green);font-size:28px;font-weight:900;letter-spacing:-1px;line-height:1}
+.hstat-lbl{color:#6A6A64;font-size:12px;margin-top:5px}
+
+/* trustpilot stat */
+.tp-block{text-align:center}
+.tp-score-row{display:flex;align-items:baseline;justify-content:center;gap:5px;margin-bottom:4px}
+.tp-score{color:var(--green);font-size:28px;font-weight:900;letter-spacing:-1px;line-height:1}
+.tp-of{color:#555;font-size:13px;font-weight:600}
+/* star partial-fill technique */
+.tp-stars-wrap{position:relative;display:inline-block;font-size:17px;line-height:1}
+.tp-stars-bg{color:#333;letter-spacing:2px}
+.tp-stars-fill{position:absolute;top:0;left:0;overflow:hidden;white-space:nowrap;color:#00B67A;letter-spacing:2px}
+.tp-link{color:#6A6A64;font-size:11px;margin-top:4px;display:block;text-decoration:none;transition:color .15s}
+.tp-link:hover{color:var(--green)}
+
+/* ── LAYOUT ── */
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+.calc-wrap{padding:48px 0 80px}
+
+/* ── CARD ── */
+.card{background:var(--white);border-radius:var(--r);border:1px solid var(--border);box-shadow:var(--shadow)}
+
+/* ── CALC GRID ── */
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;align-items:stretch}
+@media(max-width:780px){.calc-grid{grid-template-columns:1fr}}
+
+/* ── PANEL ── */
+.panel{border-radius:var(--r);padding:28px;display:flex;flex-direction:column;height:100%}
+.panel-current{background:var(--warm);border:1.5px solid var(--border)}
+.panel-refi{background:var(--green-bg);border:1.5px solid var(--green-br)}
+.panel-head{display:flex;align-items:center;gap:11px;margin-bottom:22px}
+.pbadge{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0}
+.pbadge-dark{background:var(--black);color:var(--white)}
+.pbadge-green{background:var(--green);color:var(--black)}
+.ptitle{font-size:16px;font-weight:800;line-height:1.2}
+.psub{font-size:12px;color:var(--mid);margin-top:1px}
+
+/* ── FIELDS ── */
+.field{margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+.flabel{font-size:12px;font-weight:700;color:var(--mid);text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.fhint{font-weight:500;color:#b0b0a8;font-size:11px;text-transform:none;letter-spacing:0}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ── INPUT WRAP ── */
+.iw{position:relative}
+.iw .px,.iw .sx{position:absolute;top:50%;transform:translateY(-50%);font-size:14px;font-weight:600;color:#aaa;pointer-events:none}
+.iw .px{left:13px}.iw .sx{right:13px}
+.iw input[type=text]{width:100%;height:46px;border:1.5px solid var(--border);border-radius:11px;background:var(--white);font-family:var(--font);font-size:15px;font-weight:700;color:var(--black);outline:none;transition:border-color .15s,box-shadow .15s}
+.iw input.pl{padding:0 12px 0 28px}
+.iw input.pr{padding:0 36px 0 12px}
+.iw input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(0,218,108,.18)}
+
+/* spinner */
+.spin-wrap{display:flex;border:1.5px solid var(--border);border-radius:11px;overflow:hidden;background:var(--white);transition:border-color .15s,box-shadow .15s}
+.spin-wrap:focus-within{border-color:var(--green);box-shadow:0 0 0 3px rgba(0,218,108,.18)}
+.spin-btn{width:40px;height:46px;border:none;background:transparent;color:var(--mid);font-size:18px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .12s,color .12s;flex-shrink:0;user-select:none}
+.spin-btn:first-child{border-right:1px solid var(--border)}
+.spin-btn:last-child{border-left:1px solid var(--border)}
+.spin-btn:hover{background:var(--warm);color:var(--black)}
+.spin-inner{position:relative;flex:1}
+.spin-px{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:14px;font-weight:600;color:#aaa;pointer-events:none;z-index:1}
+.spin-input{width:100%;height:46px;border:none;background:transparent;font-family:var(--font);font-size:15px;font-weight:700;color:var(--black);outline:none;padding:0 8px 0 28px}
+
+/* slider */
+.slider-row{margin-top:8px;display:flex;align-items:center;gap:10px}
+.slider-row input[type=range]{flex:1;height:4px;accent-color:var(--green);cursor:pointer}
+.slider-val{font-size:13px;font-weight:700;color:var(--mid);min-width:42px;text-align:right}
+
+/* panel output boxes */
+.panel-output{border-radius:13px;padding:20px 22px;margin-bottom:0}
+
+/* current loan output — warm white with a subtle border */
+.panel-output-current{background:var(--white);border:1.5px solid var(--border)}
+.panel-output-current .po-item .lbl{font-size:10px;font-weight:700;color:var(--mid);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}
+.panel-output-current .po-item .val{font-size:17px;font-weight:800;color:var(--black);letter-spacing:-.4px;white-space:nowrap}
+
+/* refi output — green-tinted, larger figures */
+.panel-output-refi{background:var(--white);border:1.5px solid var(--green-br)}
+.panel-output-refi .po-grid{grid-template-columns:1fr;gap:0;display:flex;flex-direction:column}
+.panel-output-refi .po-item{padding:14px 0;border-bottom:1px solid #eef9f3;display:flex;align-items:center;justify-content:space-between}
+.panel-output-refi .po-item:last-child{border-bottom:none;padding-bottom:0}
+.panel-output-refi .po-item:first-child{padding-top:0}
+.panel-output-refi .po-item .lbl{font-size:12px;font-weight:700;color:var(--mid);text-transform:none;letter-spacing:0;margin-bottom:0}
+.panel-output-refi .po-item .val{font-size:22px;font-weight:900;color:var(--black);letter-spacing:-.6px;white-space:nowrap;text-align:right}
+.panel-output-refi .po-item .val.green{color:#00965A}
+
+.po-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+
+/* refi note */
+.refi-note{background:rgba(255,255,255,.75);border:1px solid rgba(0,0,0,.07);border-radius:11px;padding:11px 15px;font-size:12px;font-weight:600;color:#555;margin-top:12px;line-height:1.6}
+
+/* ── RESULTS ROW ── */
+.results-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+@media(max-width:860px){.results-row{grid-template-columns:repeat(2,1fr)}}
+.rcard{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:20px 22px;box-shadow:var(--shadow)}
+.rcard .rlbl{font-size:10px;font-weight:800;color:var(--mid);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.rcard .rval{font-size:24px;font-weight:900;color:var(--black);letter-spacing:-.7px;line-height:1}
+.rcard .rval.green{color:#00A050}
+.rcard .rval.red{color:#D93025}
+.rcard .rsub{font-size:12px;font-weight:500;color:var(--mid);margin-top:5px}
+
+/* ── BOTTOM ROW ── */
+.bottom-row{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:780px){.bottom-row{grid-template-columns:1fr}}
+
+/* bar compare */
+.bcard-title{font-size:18px;font-weight:800;letter-spacing:-.4px;margin-bottom:4px}
+.bcard-sub{font-size:13px;color:var(--mid);margin-bottom:26px}
+.bar-group{margin-bottom:22px}
+.bar-group:last-of-type{margin-bottom:0}
+.bar-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.bar-lbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.bar-lbl.cur{color:var(--mid)}.bar-lbl.nw{color:var(--green-d)}
+.bar-amt{font-size:16px;font-weight:800}
+.bar-track{height:13px;border-radius:7px;background:#ede9df;overflow:hidden}
+.bar-fill{height:100%;border-radius:7px;transition:width .5s ease}
+.bar-fill.cur{background:var(--black)}.bar-fill.nw{background:var(--green)}
+.bar-footer{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}
+.bfoot-stat{background:var(--warm);border-radius:12px;padding:14px 16px}
+.bfoot-stat .lbl{font-size:10px;font-weight:700;color:var(--mid);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}
+.bfoot-stat .val{font-size:17px;font-weight:800}
+
+/* accelerator */
+.accel-card{background:var(--black);color:var(--white);border-radius:var(--r);border:1px solid #2a2a2a;padding:32px 28px;display:flex;flex-direction:column;justify-content:space-between}
+.accel-ey{display:flex;align-items:center;gap:7px;color:var(--green);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;margin-bottom:5px}
+.accel-sub{font-size:13px;color:#666;margin-bottom:24px;line-height:1.6}
+.accel-row{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-radius:12px;margin-bottom:10px}
+.accel-row.base{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.accel-row.with{background:rgba(0,218,108,.1);border:1px solid rgba(0,218,108,.3);color:var(--green)}
+.ar-lbl{font-size:13px;font-weight:600}
+.ar-val{font-size:19px;font-weight:900;letter-spacing:-.4px}
+.accel-stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
+.as-lbl{font-size:10px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+.as-val{font-size:22px;font-weight:900;letter-spacing:-.5px}
+.as-val.green{color:var(--green)}
+
+/* disclaimer */
+.disclaimer{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:18px 22px;box-shadow:var(--shadow)}
+.disclaimer p{font-size:11px;color:#aaa;line-height:1.75}
+
+/* CTA footer */
+.cta-section{background:var(--black);padding:68px 32px;text-align:center}
+.cta-section h2{color:var(--white);font-size:clamp(24px,4vw,40px);font-weight:900;letter-spacing:-1px;margin-bottom:12px}
+.cta-section p{color:#777;font-size:16px;margin-bottom:32px;line-height:1.6}
+.cta-btn{display:inline-block;background:var(--green);color:var(--black);padding:16px 38px;border-radius:11px;font-size:16px;font-weight:800;text-decoration:none;letter-spacing:-.2px;transition:background .15s}
+.cta-btn:hover{background:var(--green-d)}
+
+/* site footer */
+.site-footer{background:var(--black);border-top:1px solid #222;padding:22px 32px;text-align:center}
+.site-footer p{font-size:11px;color:#444;line-height:1.7}
+.site-footer a{color:var(--green);text-decoration:none}
+
+/* warn */
+.warn-box{background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.4);border-radius:11px;padding:11px 14px;font-size:12px;font-weight:600;color:#7a5200;line-height:1.6;margin-top:12px}
+.hidden{display:none!important}
+
+@media(max-width:580px){
+  .calc-wrap{padding:24px 0 60px}
+  .po-grid{grid-template-columns:1fr 1fr}
+  .two-col{grid-template-columns:1fr}
+  nav{padding:0 16px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">
+    <div class="nav-mark"><span>e</span></div>
+    Earnest
+  </a>
+  <a class="nav-cta" href="https://www.earnest.com/refinance-student-loans" target="_blank" rel="noopener">Check My Rate</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">Student Loan Refinance Calculator</div>
+  <h1>See exactly what you'd <em>save</em><br>by refinancing</h1>
+  <p class="hero-sub">Enter your current loan and a new rate — get your estimated monthly payment, total savings, and full comparison instantly.</p>
+  <div class="hero-stats">
+
+    <div class="hstat">
+      <div class="hstat-val">$0</div>
+      <div class="hstat-lbl">No origination fees</div>
+    </div>
+
+    <div class="hstat">
+      <div class="hstat-val">2 min</div>
+      <div class="hstat-lbl">To check your rate</div>
+    </div>
+
+    <div class="hstat">
+      <div class="hstat-val">420K+</div>
+      <div class="hstat-lbl">Happy clients</div>
+    </div>
+
+    <!-- Trustpilot 4.7 -->
+    <div class="tp-block">
+      <div class="tp-score-row">
+        <span class="tp-score">4.7</span>
+        <span class="tp-of">/ 5</span>
+      </div>
+      <div style="margin-bottom:5px">
+        <!-- 4.7/5 = 94% fill -->
+        <span class="tp-stars-wrap">
+          <span class="tp-stars-bg">★★★★★</span>
+          <span class="tp-stars-fill" style="width:94%">★★★★★</span>
+        </span>
+      </div>
+      <a class="tp-link" href="https://www.trustpilot.com/review/earnest.com" target="_blank" rel="noopener">Trustpilot rating ↗</a>
+    </div>
+
+  </div>
+</div>
+
+<!-- CALCULATOR -->
+<div class="calc-wrap">
+  <div class="wrap">
+
+    <!-- PANELS -->
+    <div class="calc-grid">
+
+      <!-- ── CURRENT LOAN ── -->
+      <div class="panel panel-current">
+        <div class="panel-head">
+          <div class="pbadge pbadge-dark">1</div>
+          <div>
+            <div class="ptitle">Current Loan</div>
+            <div class="psub">Your existing loan details</div>
+          </div>
+        </div>
+
+        <!-- Monthly Payment -->
+        <div class="field">
+          <div class="flabel">Current Monthly Payment</div>
+          <div class="iw">
+            <span class="px">$</span>
+            <input type="text" inputmode="decimal" class="pl" id="cur-pmt" value="980" oninput="recalc()">
+          </div>
+        </div>
+
+        <!-- Balance Remaining (spinner) -->
+        <div class="field">
+          <div class="flabel">Balance Remaining</div>
+          <div style="position:relative">
+            <span class="spin-px">$</span>
+            <div class="spin-wrap">
+              <button class="spin-btn" onclick="step('cur-bal',-500)" aria-label="Decrease">−</button>
+              <div class="spin-inner">
+                <input type="text" inputmode="decimal" class="spin-input" id="cur-bal" value="85000" oninput="recalc()">
+              </div>
+              <button class="spin-btn" onclick="step('cur-bal',500)" aria-label="Increase">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- APR + slider -->
+        <div class="field">
+          <div class="flabel">Interest Rate (APR)</div>
+          <div class="iw">
+            <input type="text" inputmode="decimal" class="pr" id="cur-apr" value="7.10"
+              oninput="syncSlider('cur-apr','sl-cur-apr','disp-cur-apr');recalc()">
+            <span class="sx">%</span>
+          </div>
+          <div class="slider-row">
+            <input type="range" id="sl-cur-apr" min="1" max="20" step="0.05" value="7.10"
+              oninput="syncField('sl-cur-apr','cur-apr','disp-cur-apr');recalc()">
+            <span class="slider-val" id="disp-cur-apr">7.10%</span>
+          </div>
+        </div>
+
+        <!-- Term -->
+        <div class="field">
+          <div class="flabel">Remaining Term</div>
+          <div class="iw">
+            <input type="text" inputmode="decimal" class="pr" id="cur-term" value="12" oninput="recalc()">
+            <span class="sx">yrs</span>
+          </div>
+        </div>
+
+        <div class="warn-box hidden" id="warn-box">
+          ⚠️ Payment may be too low to cover interest. Using remaining term to estimate costs.
+        </div>
+
+        <!-- Current loan output -->
+        <div class="panel-output panel-output-current" style="margin-top:20px">
+          <div class="po-grid">
+            <div class="po-item">
+              <div class="lbl">Monthly Payment</div>
+              <div class="val" id="cur-out-pmt">—</div>
+            </div>
+            <div class="po-item">
+              <div class="lbl">Total Interest</div>
+              <div class="val" id="cur-out-int">—</div>
+            </div>
+            <div class="po-item">
+              <div class="lbl">Total Cost</div>
+              <div class="val" id="cur-out-cost">—</div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /current -->
+
+      <!-- ── REFINANCED LOAN ── -->
+      <div class="panel panel-refi">
+        <div class="panel-head">
+          <div class="pbadge pbadge-green">2</div>
+          <div>
+            <div class="ptitle">Refinanced Loan</div>
+            <div class="psub">Estimated new loan details</div>
+          </div>
+        </div>
+
+        <!-- New APR + slider -->
+        <div class="field">
+          <div class="flabel">New Interest Rate (APR)</div>
+          <div class="iw">
+            <input type="text" inputmode="decimal" class="pr" id="new-apr" value="5.40"
+              oninput="syncSlider('new-apr','sl-new-apr','disp-new-apr');recalc()">
+            <span class="sx">%</span>
+          </div>
+          <div class="slider-row">
+            <input type="range" id="sl-new-apr" min="1" max="20" step="0.05" value="5.40"
+              oninput="syncField('sl-new-apr','new-apr','disp-new-apr');recalc()">
+            <span class="slider-val" id="disp-new-apr">5.40%</span>
+          </div>
+        </div>
+
+        <!-- Term + Extra -->
+        <div class="two-col">
+          <div class="field">
+            <div class="flabel">New Loan Term</div>
+            <div class="iw">
+              <input type="text" inputmode="decimal" class="pr" id="new-term" value="10" oninput="recalc()">
+              <span class="sx">yrs</span>
+            </div>
+          </div>
+          <div class="field">
+            <div class="flabel">Extra Monthly <span class="fhint">Optional</span></div>
+            <div class="iw">
+              <span class="px">$</span>
+              <input type="text" inputmode="decimal" class="pl" id="extra-pmt" value="0" oninput="recalc()">
+            </div>
+          </div>
+        </div>
+
+        <div class="refi-note">
+          Your new payment is calculated automatically based on your balance, rate, and term above.
+        </div>
+
+        <!-- Refi output -->
+        <div class="panel-output panel-output-refi" style="margin-top:20px">
+          <div class="po-grid">
+            <div class="po-item">
+              <div class="lbl">Est. Monthly Payment</div>
+              <div class="val green" id="ro-pmt">—</div>
+            </div>
+            <div class="po-item">
+              <div class="lbl">Total Interest</div>
+              <div class="val" id="ro-int">—</div>
+            </div>
+            <div class="po-item">
+              <div class="lbl">Total Cost</div>
+              <div class="val" id="ro-cost">—</div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /refi -->
+
+    </div><!-- /calc-grid -->
+
+    <!-- RESULTS ROW -->
+    <div class="results-row">
+      <div class="rcard">
+        <div class="rlbl">Monthly Savings</div>
+        <div class="rval" id="r-monthly">—</div>
+        <div class="rsub" id="r-monthly-sub">vs. current payment</div>
+      </div>
+      <div class="rcard">
+        <div class="rlbl">Interest Savings</div>
+        <div class="rval" id="r-interest">—</div>
+        <div class="rsub">over life of loan</div>
+      </div>
+      <div class="rcard">
+        <div class="rlbl">New Rate vs. Old</div>
+        <div class="rval" id="r-rate">—</div>
+        <div class="rsub" id="r-rate-sub">rate difference</div>
+      </div>
+      <div class="rcard">
+        <div class="rlbl">Recommendation</div>
+        <div class="rval" id="r-rec-val" style="font-size:14px;line-height:1.4;font-weight:700">—</div>
+      </div>
+    </div>
+
+    <!-- COMPARE + ACCELERATOR -->
+    <div class="bottom-row" style="margin-bottom:24px">
+
+      <!-- Bar Compare -->
+      <div class="card" style="padding:28px">
+        <div class="bcard-title">Comparison at a glance</div>
+        <div class="bcard-sub">Your current payment next to the estimated refinanced payment.</div>
+
+        <div class="bar-group">
+          <div class="bar-meta">
+            <span class="bar-lbl cur">Current Payment</span>
+            <span class="bar-amt" id="bc-cur-amt">—</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill cur" id="bc-cur-fill" style="width:0%"></div></div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-meta">
+            <span class="bar-lbl nw">Estimated Refi Payment</span>
+            <span class="bar-amt" id="bc-new-amt">—</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill nw" id="bc-new-fill" style="width:0%"></div></div>
+        </div>
+
+        <div class="bar-footer">
+          <div class="bfoot-stat">
+            <div class="lbl">New Total Paid</div>
+            <div class="val" id="bc-total-paid">—</div>
+          </div>
+          <div class="bfoot-stat">
+            <div class="lbl">Payoff Shift</div>
+            <div class="val" id="bc-payoff-shift">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Accelerator -->
+      <div class="accel-card">
+        <div>
+          <div class="accel-ey">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+            Payoff Accelerator
+          </div>
+          <p class="accel-sub">See how an extra <strong id="ac-extra-lbl">$0/mo</strong> impacts your payoff journey.</p>
+          <div class="accel-row base">
+            <span class="ar-lbl">Base Refi Payment</span>
+            <span class="ar-val" id="ac-base">—</span>
+          </div>
+          <div class="accel-row with">
+            <span class="ar-lbl">With Extra Payment</span>
+            <span class="ar-val" id="ac-with">—</span>
+          </div>
+        </div>
+        <div class="accel-stats">
+          <div>
+            <div class="as-lbl">Time Saved</div>
+            <div class="as-val" id="ac-time">—</div>
+          </div>
+          <div>
+            <div class="as-lbl">Interest Saved</div>
+            <div class="as-val green" id="ac-int">—</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- DISCLAIMER -->
+    <div class="disclaimer">
+      <p><strong>Disclaimer:</strong> This calculator is for illustrative purposes only using standard amortization. Results are estimates and do not constitute a loan offer, guarantee, or commitment to lend. Actual rates, terms, and savings depend on your creditworthiness, loan type, and other factors. Refinancing federal loans with a private lender means giving up federal protections such as income-driven repayment and loan forgiveness programs. Consult a financial advisor before making refinancing decisions.</p>
+    </div>
+
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-section">
+  <div class="wrap">
+    <h2>Ready to see your actual rate?</h2>
+    <p>Checking your rate takes 2 minutes and won't affect your credit score.</p>
+    <a class="cta-btn" href="https://www.earnest.com/refinance-student-loans" target="_blank" rel="noopener">Check My Rate — It's Free</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <p>&copy; 2024 Earnest Operations LLC, NMLS #1204917 &nbsp;|&nbsp; 535 Mission St., Suite 1663, San Francisco, CA 94105 &nbsp;|&nbsp; <a href="https://www.earnest.com" target="_blank" rel="noopener">earnest.com</a></p>
+</footer>
+
+<script>
+/* ── FORMAT ── */
+const fmtP = v => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2}).format(v);
+const fmtD = v => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(v);
+const fmtMo = n => {
+  const m = Math.max(0, Math.round(n));
+  const y = Math.floor(m/12), r = m%12;
+  if (!y) return `${r} mo`;
+  if (!r) return `${y} yr`;
+  return `${y} yr ${r} mo`;
+};
+function toN(v){ return Number(String(v==null?'':v).replace(/[^0-9.]/g,''))||0; }
+const $   = id  => document.getElementById(id);
+const set = (id,t) => { const e=$(id); if(e) e.textContent=t; };
+
+/* ── STANDARD AMORTIZATION ──
+   P * r(1+r)^n / ((1+r)^n - 1)  — matches every industry calculator */
+function calcPayment(P, annualRate, years) {
+  if (P<=0 || annualRate<=0 || years<=0) return 0;
+  const r = annualRate / 100 / 12;
+  const n = Math.round(years * 12);
+  if (r === 0) return P / n;
+  return P * r * Math.pow(1+r, n) / (Math.pow(1+r, n) - 1);
+}
+
+function amortize(P, annualRate, years, extraMonthly=0) {
+  if (P<=0 || years<=0) return {payment:0, totalInterest:0, totalPaid:0, payoffMonths:0};
+  const basePmt = calcPayment(P, annualRate, years);
+  const pmt     = basePmt + Math.max(0, extraMonthly);
+  const r       = annualRate / 100 / 12;
+  let   bal     = P, totalInt=0, totalPaid=0, months=0;
+  while (bal > 0.005 && months < 1200) {
+    const interest = bal * r;
+    let   princ    = pmt - interest;
+    if (princ <= 0) break;
+    if (princ > bal) princ = bal;
+    bal        = Math.max(0, bal - princ);
+    totalInt  += interest;
+    totalPaid += princ + interest;
+    months++;
+  }
+  return {payment: basePmt, totalInterest: totalInt, totalPaid, payoffMonths: months};
+}
+
+/* Run amortization from a known payment amount to get totals */
+function amortizeFromPayment(P, annualRate, payment) {
+  if (P<=0 || payment<=0) return {totalInterest:0, totalPaid:0, payoffMonths:0, valid:false};
+  const r = annualRate / 100 / 12;
+  let   bal=P, totalInt=0, totalPaid=0, months=0;
+  while (bal > 0.005 && months < 1200) {
+    const interest = bal * r;
+    let   princ    = payment - interest;
+    if (princ <= 0) return {totalInterest:totalInt, totalPaid, payoffMonths:months, valid:false};
+    if (princ > bal) princ = bal;
+    bal        = Math.max(0, bal - princ);
+    totalInt  += interest;
+    totalPaid += princ + interest;
+    months++;
+  }
+  return {totalInterest:totalInt, totalPaid, payoffMonths:months, valid: bal<=0.005};
+}
+
+/* ── SLIDER SYNC ── */
+function syncSlider(inputId, rangeId, dispId) {
+  const v = parseFloat($(inputId).value) || 0;
+  $(rangeId).value = v;
+  $(dispId).textContent = v.toFixed(2) + '%';
+}
+function syncField(rangeId, inputId, dispId) {
+  const v = parseFloat($(rangeId).value) || 0;
+  $(inputId).value = v.toFixed(2);
+  $(dispId).textContent = v.toFixed(2) + '%';
+}
+
+/* ── SPINNER ── */
+function step(id, delta) {
+  const el  = $(id);
+  const cur = toN(el.value) || 0;
+  el.value  = Math.max(0, cur + delta);
+  recalc();
+}
+
+/* ── MAIN RECALC ── */
+function recalc() {
+  const curPmt  = toN($('cur-pmt').value);
+  const curBal  = toN($('cur-bal').value);
+  const curApr  = toN($('cur-apr').value);
+  const curTerm = toN($('cur-term').value);
+  const newApr  = toN($('new-apr').value);
+  const newTerm = toN($('new-term').value);
+  const extra   = toN($('extra-pmt').value);
+
+  /* ── Current loan ──
+     If the user's stated payment can retire the balance, use it.
+     Otherwise fall back to the term-based calculation. */
+  const fromPmt   = amortizeFromPayment(curBal, curApr, curPmt);
+  const fromTerm  = amortize(curBal, curApr, curTerm, 0);
+  const pmtTooLow = curBal > 0 && curPmt > 0 && !fromPmt.valid;
+  const current   = (curPmt > 0 && fromPmt.valid) ? fromPmt : fromTerm;
+  // Effective monthly payment used for comparison
+  const effCurPmt = (curPmt > 0 && fromPmt.valid) ? curPmt : fromTerm.payment;
+  $('warn-box').classList.toggle('hidden', !pmtTooLow);
+
+  /* ── New loan (uses same balance as current) ── */
+  const next  = amortize(curBal, newApr, newTerm, 0);
+  const accel = amortize(curBal, newApr, newTerm, extra);
+
+  /* ── Current output box ── */
+  set('cur-out-pmt',  effCurPmt > 0 ? fmtP(effCurPmt) : '—');
+  set('cur-out-int',  current.totalInterest > 0 ? fmtD(current.totalInterest) : '—');
+  set('cur-out-cost', current.totalPaid > 0 ? fmtD(current.totalPaid) : '—');
+
+  /* ── Refi output box ── */
+  set('ro-pmt',  next.payment > 0 ? fmtP(next.payment) : '—');
+  set('ro-int',  next.totalInterest > 0 ? fmtD(next.totalInterest) : '—');
+  set('ro-cost', next.totalPaid > 0 ? fmtD(next.totalPaid) : '—');
+
+  /* ── Derived metrics ── */
+  const monthlySavings  = effCurPmt - next.payment;
+  const interestSavings = current.totalInterest - next.totalInterest;
+  const rateDiff        = curApr - newApr;
+  const payoffShift     = current.payoffMonths - next.payoffMonths;
+  const accelTimeSaved  = next.payoffMonths - accel.payoffMonths;
+  const accelIntSaved   = next.totalInterest - accel.totalInterest;
+
+  /* Monthly savings */
+  const mEl = $('r-monthly');
+  mEl.textContent = fmtP(Math.abs(monthlySavings));
+  mEl.className   = 'rval ' + (monthlySavings >= 0 ? 'green' : 'red');
+  set('r-monthly-sub', monthlySavings >= 0 ? 'saved per month' : 'more per month');
+
+  /* Interest savings */
+  const iEl = $('r-interest');
+  iEl.textContent = fmtD(Math.abs(interestSavings));
+  iEl.className   = 'rval ' + (interestSavings >= 0 ? 'green' : 'red');
+
+  /* Rate diff */
+  const rEl = $('r-rate');
+  rEl.textContent = Math.abs(rateDiff).toFixed(2) + '%';
+  rEl.className   = 'rval ' + (rateDiff >= 0 ? 'green' : 'red');
+  set('r-rate-sub', rateDiff >= 0 ? 'lower rate' : 'higher rate');
+
+  /* Recommendation */
+  const recEl = $('r-rec-val');
+  recEl.style.fontSize = '14px';
+  if (curBal > 0 && newApr > 0 && newTerm > 0) {
+    if (monthlySavings > 0 && interestSavings > 0) {
+      recEl.innerHTML = `✓ Refinancing could save you <strong>${fmtD(interestSavings)}</strong> in interest and <strong>${fmtP(monthlySavings)}/mo</strong>`;
+      recEl.className = 'rval green';
+    } else if (monthlySavings > 0) {
+      recEl.innerHTML = `✓ Lower monthly payment of <strong>${fmtP(next.payment)}</strong> — check your rate`;
+      recEl.className = 'rval green';
+    } else if (interestSavings > 0) {
+      recEl.innerHTML = `✓ Save <strong>${fmtD(interestSavings)}</strong> in total interest over the life of your loan`;
+      recEl.className = 'rval green';
+    } else {
+      recEl.innerHTML = 'Try a lower rate or shorter term to unlock savings';
+      recEl.className = 'rval';
+    }
+  } else {
+    recEl.textContent = '—';
+    recEl.className   = 'rval';
+    recEl.style.fontSize = '24px';
+  }
+
+  /* Bar compare */
+  set('bc-cur-amt', fmtP(effCurPmt));
+  set('bc-new-amt', fmtP(next.payment));
+  const maxB = Math.max(effCurPmt, next.payment, 1);
+  $('bc-cur-fill').style.width = (effCurPmt / maxB * 100).toFixed(1) + '%';
+  $('bc-new-fill').style.width = (next.payment / maxB * 100).toFixed(1) + '%';
+  set('bc-total-paid', fmtD(next.totalPaid));
+  set('bc-payoff-shift',
+    payoffShift > 0 ? `${fmtMo(payoffShift)} sooner`  :
+    payoffShift < 0 ? `${fmtMo(-payoffShift)} longer` : 'Same timeline');
+
+  /* Accelerator */
+  set('ac-extra-lbl', `$${extra || 0}/mo`);
+  set('ac-base',  fmtP(next.payment));
+  set('ac-with',  fmtP(next.payment + extra));
+  set('ac-time',  accelTimeSaved > 0 ? fmtMo(accelTimeSaved) : 'None');
+  set('ac-int',   fmtD(Math.max(0, accelIntSaved)));
+}
+
+recalc();
+</script>
+</body>
+</html>
